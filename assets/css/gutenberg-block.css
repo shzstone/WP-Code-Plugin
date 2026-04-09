@@ -1,0 +1,422 @@
+/* Gutenberg 编辑器中的代码块样式 */
+.block-editor-block-list__block[data-type="markdown-code/code"] {
+    position: relative;
+    margin: 1.5em 0;
+    border-radius: 6px;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    background: #f6f8fa;
+    border: 1px solid #e1e4e8;
+    max-width: 100%;
+}
+
+.block-editor-block-list__block[data-type="markdown-code/code"] .md-code-block-edit {
+    position: relative;
+    width: 100%;
+}
+
+.block-editor-block-list__block[data-type="markdown-code/code"] .components-textarea-control__input {
+    width: 100% !important;
+    resize: vertical;
+    font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, 'Courier New', Courier, monospace !important;
+    font-size: 13px;
+    line-height: 1.5;
+    color: #24292e;
+    background: #f6f8fa;
+    border: none;
+    padding: 16px;
+    min-height: 200px;
+    border-radius: 0 0 6px 6px;
+    box-sizing: border-box;
+    tab-size: 4;
+    -moz-tab-size: 4;
+    white-space: pre;
+    overflow-x: auto;
+}
+
+.block-editor-block-list__block[data-type="markdown-code/code"] .components-placeholder {
+    background: #f6f8fa;
+    border: 2px dashed #e1e4e8;
+    border-radius: 6px;
+    margin: 0;
+    padding: 40px 20px;
+    text-align: center;
+}
+
+.block-editor-block-list__block[data-type="markdown-code/code"] .components-placeholder .components-placeholder__label {
+    color: #24292e;
+    font-size: 16px;
+    font-weight: 600;
+    margin-bottom: 10px;
+}
+
+.block-editor-block-list__block[data-type="markdown-code/code"] .components-placeholder .components-placeholder__instructions {
+    color: #586069;
+    font-size: 13px;
+    margin-bottom: 20px;
+}
+
+.block-editor-block-list__block[data-type="markdown-code/code"] .components-placeholder .components-button {
+    background: #2ea44f;
+    color: white;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 4px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.block-editor-block-list__block[data-type="markdown-code/code"] .components-placeholder .components-button:hover {
+    background: #2c974b;
+}
+
+/* 选中状态 */
+.block-editor-block-list__block[data-type="markdown-code/code"].is-selected {
+    outline: 2px solid #007cba;
+    outline-offset: 2px;
+}
+
+.block-editor-block-list__block[data-type="markdown-code/code"].is-selected .code-header {
+    outline: 1px solid #007cba;
+}
+
+/* 悬停状态 */
+.block-editor-block-list__block[data-type="markdown-code/code"]:hover {
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+/* 块工具栏样式 */
+.block-editor-block-list__block[data-type="markdown-code/code"] .block-editor-block-toolbar {
+    background: #24292e;
+    border-radius: 6px 6px 0 0;
+    padding: 8px;
+    border-bottom: 1px solid #444d56;
+}
+
+.block-editor-block-list__block[data-type="markdown-code/code"] .block-editor-block-toolbar .components-toolbar-group {
+    border-right: 1px solid #444d56;
+}
+
+.block-editor-block-list__block[data-type="markdown-code/code"] .block-editor-block-toolbar .components-toolbar button {
+    color: #959da5;
+}
+
+.block-editor-block-list__block[data-type="markdown-code/code"] .block-editor-block-toolbar .components-toolbar button:hover {
+    color: white;
+    background: #444d56;
+}
+
+/* 检查器面板样式 */
+.block-editor-block-list__block[data-type="markdown-code/code"] .components-panel__body-toggle {
+    color: #24292e;
+    font-weight: 600;
+}
+
+.block-editor-block-list__block[data-type="markdown-code/code"] .components-panel__body.is-opened {
+    border: 1px solid #e1e4e8;
+    border-radius: 4px;
+    margin-bottom: 16px;
+}
+
+.block-editor-block-list__block[data-type="markdown-code/code"] .components-select-control__input,
+.block-editor-block-list__block[data-type="markdown-code/code"] .components-text-control__input {
+    border: 1px solid #d1d9e0;
+    border-radius: 4px;
+    padding: 8px 12px;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.block-editor-block-list__block[data-type="markdown-code/code"] .components-select-control__input:focus,
+.block-editor-block-list__block[data-type="markdown-code/code"] .components-text-control__input:focus {
+    border-color: #007cba;
+    box-shadow: 0 0 0 1px #007cba;
+    outline: none;
+}
+
+.block-editor-block-list__block[data-type="markdown-code/code"] .components-toggle-control {
+    margin-bottom: 12px;
+}
+
+.block-editor-block-list__block[data-type="markdown-code/code"] .components-toggle-control__label {
+    font-size: 13px;
+    font-weight: 500;
+    color: #24292e;
+}
+
+.block-editor-block-list__block[data-type="markdown-code/code"] .components-button.is-secondary {
+    background: #f6f8fa;
+    color: #24292e;
+    border: 1px solid #e1e4e8;
+    padding: 8px 16px;
+    border-radius: 4px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    width: 100%;
+    text-align: center;
+}
+
+.block-editor-block-list__block[data-type="markdown-code/code"] .components-button.is-secondary:hover {
+    background: #f0f3f6;
+    border-color: #d1d9e0;
+}
+
+.block-editor-block-list__block[data-type="markdown-code/code"] .components-button.is-secondary:active {
+    background: #e7ebef;
+}
+
+/* 预览模式 */
+.block-editor-block-list__block[data-type="markdown-code/code"] .block-editor-block-preview__content {
+    background: #f6f8fa;
+    border-radius: 6px;
+    overflow: hidden;
+    padding: 0;
+}
+
+.block-editor-block-list__block[data-type="markdown-code/code"] .block-editor-block-preview__content .md-code-block {
+    margin: 0;
+    border: none;
+    box-shadow: none;
+}
+
+/* 插入器图标 */
+.block-editor-block-icon.has-colors svg {
+    fill: #2ea44f;
+}
+
+/* 块描述 */
+.block-editor-block-list__block[data-type="markdown-code/code"] .block-editor-block-card__description {
+    color: #586069;
+    font-size: 12px;
+    margin-top: 4px;
+}
+
+/* 移动端适配 */
+@media (max-width: 782px) {
+    .block-editor-block-list__block[data-type="markdown-code/code"] {
+        margin: 1em 0;
+    }
+
+    .block-editor-block-list__block[data-type="markdown-code/code"] .components-textarea-control__input {
+        font-size: 12px;
+        padding: 12px;
+        min-height: 150px;
+    }
+
+    .block-editor-block-list__block[data-type="markdown-code/code"] .code-header {
+        font-size: 11px;
+        padding: 6px 10px;
+    }
+}
+
+/* 暗色模式支持 */
+@media (prefers-color-scheme: dark) {
+    .block-editor-block-list__block[data-type="markdown-code/code"] {
+        background: #0d1117;
+        border-color: #30363d;
+    }
+
+/* 继续 assets/css/gutenberg-block.css */
+
+.block-editor-block-list__block[data-type="markdown-code/code"] .components-textarea-control__input {
+    background: #0d1117;
+    color: #c9d1d9;
+    border-color: #30363d;
+}
+
+.block-editor-block-list__block[data-type="markdown-code/code"] .components-placeholder {
+    background: #0d1117;
+    border-color: #30363d;
+}
+
+.block-editor-block-list__block[data-type="markdown-code/code"] .components-placeholder .components-placeholder__label {
+    color: #c9d1d9;
+}
+
+.block-editor-block-list__block[data-type="markdown-code/code"] .components-placeholder .components-placeholder__instructions {
+    color: #8b949e;
+}
+
+.block-editor-block-list__block[data-type="markdown-code/code"] .components-button.is-secondary {
+    background: #21262d;
+    color: #c9d1d9;
+    border-color: #30363d;
+}
+
+.block-editor-block-list__block[data-type="markdown-code/code"] .components-button.is-secondary:hover {
+    background: #30363d;
+    border-color: #8b949e;
+}
+
+/* 代码块标识 */
+.block-editor-block-list__block[data-type="markdown-code/code"]::before {
+    content: 'Markdown 代码块';
+    position: absolute;
+    top: -30px;
+    left: 0;
+    right: 0;
+    font-size: 10px;
+    color: #999;
+    background: #f5f5f5;
+    padding: 2px 8px;
+    border-radius: 3px;
+    font-weight: 500;
+    text-align: center;
+    display: none;
+    z-index: 1;
+    width: fit-content;
+    margin: 0 auto;
+}
+
+.block-editor-block-list__block[data-type="markdown-code/code"]:hover::before {
+    display: block;
+}
+
+/* 块轮廓线 */
+.block-editor-block-list__block[data-type="markdown-code/code"] .block-editor-block-contextual-toolbar {
+    background: #24292e;
+    border-radius: 6px 6px 0 0;
+    border: 1px solid #444d56;
+    border-bottom: none;
+}
+
+/* 块移动控制 */
+.block-editor-block-list__block[data-type="markdown-code/code"] .block-editor-block-mover {
+    background: #24292e;
+    border-radius: 6px 0 0 6px;
+    border: 1px solid #444d56;
+    border-right: none;
+}
+
+.block-editor-block-list__block[data-type="markdown-code/code"] .block-editor-block-mover button {
+    color: #959da5;
+}
+
+.block-editor-block-list__block[data-type="markdown-code/code"] .block-editor-block-mover button:hover {
+    color: white;
+    background: #444d56;
+}
+
+/* 块设置按钮 */
+.block-editor-block-list__block[data-type="markdown-code/code"] .block-editor-block-settings-menu__toggle {
+    color: #959da5;
+    background: #24292e;
+    border: 1px solid #444d56;
+    border-radius: 4px;
+}
+
+.block-editor-block-list__block[data-type="markdown-code/code"] .block-editor-block-settings-menu__toggle:hover {
+    color: white;
+    background: #444d56;
+}
+
+/* 工具栏按钮样式 */
+.block-editor-block-toolbar .components-button.has-icon {
+    color: #959da5;
+}
+
+.block-editor-block-toolbar .components-button.has-icon:hover {
+    color: white;
+    background: #444d56;
+}
+
+/* 代码块预览（列表视图） */
+.block-editor-list-view-block__contents {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+}
+
+.block-editor-list-view-block[data-type="markdown-code/code"] .block-editor-list-view-block__contents {
+    color: #2ea44f;
+    font-weight: 500;
+}
+
+.block-editor-list-view-block[data-type="markdown-code/code"] .block-editor-list-view-block__contents::before {
+    content: "{ }";
+    display: inline-block;
+    margin-right: 8px;
+    font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, 'Courier New', Courier, monospace;
+    background: #f6f8fa;
+    color: #2ea44f;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+/* 块内边距调整 */
+.block-editor-block-list__block[data-type="markdown-code/code"] .block-editor-block-list__block-edit {
+    padding: 0;
+}
+
+/* 块拖放区域 */
+.block-editor-block-list__block[data-type="markdown-code/code"] .block-editor-block-list__block.is-dragging {
+    opacity: 0.5;
+}
+
+.block-editor-block-list__block[data-type="markdown-code/code"] .block-editor-block-list__block.is-dragging .md-code-block-edit {
+    background: rgba(36, 41, 46, 0.1);
+}
+
+/* 键盘导航焦点 */
+.block-editor-block-list__block[data-type="markdown-code/code"]:focus {
+    outline: 2px solid #007cba;
+    outline-offset: 2px;
+}
+
+.block-editor-block-list__block[data-type="markdown-code/code"] .components-textarea-control__input:focus {
+    outline: none;
+    box-shadow: 0 0 0 2px #007cba;
+}
+
+/* 块对齐控制 */
+.block-editor-block-list__block[data-type="markdown-code/code"][data-align="wide"] {
+    max-width: 1200px;
+}
+
+.block-editor-block-list__block[data-type="markdown-code/code"][data-align="full"] {
+    max-width: 100%;
+    border-radius: 0;
+}
+
+.block-editor-block-list__block[data-type="markdown-code/code"][data-align="full"] .code-header {
+    border-radius: 0;
+}
+
+.block-editor-block-list__block[data-type="markdown-code/code"][data-align="full"] .components-textarea-control__input {
+    border-radius: 0;
+}
+
+/* 块间距 */
+.block-editor-block-list__block[data-type="markdown-code/code"] + .block-editor-block-list__block[data-type="markdown-code/code"] {
+    margin-top: 1em;
+}
+
+/* 块内代码样式提示 */
+.block-editor-block-list__block[data-type="markdown-code/code"] .code-header {
+    position: relative;
+}
+
+.block-editor-block-list__block[data-type="markdown-code/code"] .code-header::after {
+    content: '点击标题可编辑';
+    position: absolute;
+    right: 10px;
+    bottom: -20px;
+    font-size: 10px;
+    color: #959da5;
+    background: rgba(0, 0, 0, 0.8);
+    padding: 2px 6px;
+    border-radius: 3px;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+    pointer-events: none;
+    white-space: nowrap;
+    z-index: 10;
+}
+
+.block-editor-block-list__block[data-type="markdown-code/code"] .code-header:hover::after {
+    opacity: 1;
+}
