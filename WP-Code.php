@@ -3,7 +3,7 @@
  * Plugin Name: WP Code Plugin
  * Plugin URI: https://blog.cacca.cc/
  * Description: 替换 WordPress 编辑器的代码功能，使用 Markdown 风格的代码高亮
- * Version: 2.1.1
+ * Version: 2.1.3
  * Author: Stone
  * License: GPL v2 or later
  * Text Domain: markdown-code-block
@@ -16,42 +16,22 @@ if (!defined('ABSPATH')) {
 class Markdown_Code_Block {
 
     public function __construct() {
-        // 初始化插件
         add_action('init', array($this, 'init'));
-
-        // 禁用默认代码块样式
         add_action('wp_enqueue_scripts', array($this, 'disable_default_code_block_styles'), 100);
-
-        // 初始化设置页面
         if (is_admin()) {
             new Markdown_Code_Block_Settings();
         }
     }
 
     public function init() {
-        // 前端样式和脚本
         add_action('wp_enqueue_scripts', array($this, 'enqueue_frontend_assets'));
-
-        // 后台编辑器样式
         add_action('admin_enqueue_scripts', array($this, 'enqueue_admin_assets'));
-
-        // 添加快捷键
         add_action('admin_footer', array($this, 'add_quicktags'));
-
-        // 注册短代码
         add_shortcode('code', array($this, 'code_shortcode'));
-
-        // 自动转换 <代码> 标签和 WordPress 默认代码块
         add_filter('the_content', array($this, 'convert_code_tags'), 9);
-
-        // 过滤 Gutenberg 代码块输出
         add_filter('render_block', array($this, 'filter_code_block_output'), 10, 2);
-
-        // 添加快捷按钮到经典编辑器
         add_filter('mce_buttons', array($this, 'add_tinymce_buttons'));
         add_filter('mce_external_plugins', array($this, 'add_tinymce_plugin'));
-
-        // 块编辑器支持
         add_action('enqueue_block_editor_assets', array($this, 'enqueue_gutenberg_assets'));
     }
 
@@ -66,17 +46,15 @@ class Markdown_Code_Block {
     private function render_markup($code_content, $lang = '', $title = '') {
         $code_content = htmlspecialchars($code_content, ENT_QUOTES, 'UTF-8');
         $code_content = trim($code_content);
-
         $display_title = !empty($title) ? $title : (!empty($lang) ? strtoupper($lang) : '代码');
-
-        // 获取设置
         $options = get_option('md_code_block_settings', array());
         $show_line_numbers = !empty($options['show_line_numbers']);
         $show_copy_button = isset($options['show_copy_button']) ? $options['show_copy_button'] : true;
         $show_collapse_button = !empty($options['show_collapse_button']);
+        $auto_collapse = !empty($options['auto_collapse']);
+        $collapse_threshold = isset($options['collapse_threshold']) ? intval($options['collapse_threshold']) : 20;
         $wrap_default = true; // 默认换行
-
-        // 构建class
+        $theme_mode = isset($options['theme_mode']) ? $options['theme_mode'] : 'auto';
         $block_class = 'md-code-block';
         if ($wrap_default) {
             $block_class .= ' wrap-enabled';
@@ -85,7 +63,14 @@ class Markdown_Code_Block {
             $block_class .= ' line-numbers';
         }
 
-        $output = '<div class="' . esc_attr($block_class) . '">';
+        if ($theme_mode === 'dark') {
+            $block_class .= ' theme-dark';
+        } elseif ($theme_mode === 'light') {
+            $block_class .= ' theme-light';
+        }
+
+        $output = '<div class="' . esc_attr($block_class) . '" data-theme-mode="' . esc_attr($theme_mode) . '" data-auto-collapse="' . ($auto_collapse ? 'true' : 'false') . '" data-collapse-threshold="' . esc_attr($collapse_threshold) . '">';
+
         $output .= '<div class="code-header">';
         $output .= '<span class="code-title">' . esc_html($display_title) . '</span>';
         $output .= '<span class="code-controls">';
@@ -118,16 +103,14 @@ class Markdown_Code_Block {
             'line'  => '',
         ), $atts, 'code');
 
-        // WordPress 短代码 API 会自动对 $content 做 HTML 解码
         return $this->render_markup($content, $atts['lang'], $atts['title']);
     }
 
     /**
      * 自动转换 <代码> 标签和 WordPress 默认代码块
-     * 关键：strpos 预检防 CPU 空转；保留 (.*?) 支持代码内含 < 字符
+     * 关键：strpos 预设防 CPU 空转；保留 (.*?) 支持代码内含 < 字符
      */
     public function convert_code_tags($content) {
-        // 1. 处理 <代码> 标签（有则处理，无则跳过）
         if (strpos($content, '<代码') !== false) {
             $content = preg_replace_callback(
                 '/<代码(?:\s+lang=["\']([^"\']*)["\'])?\s*>(.*?)<\/代码>/is',
@@ -139,7 +122,6 @@ class Markdown_Code_Block {
             );
         }
 
-        // 2. 处理 WordPress 经典编辑器 wp-block-code（有则处理，无则跳过）
         if (strpos($content, 'wp-block-code') !== false) {
             $content = preg_replace_callback(
                 '/<pre[^>]*class="[^"]*wp-block-code[^"]*"[^>]*><code[^>]*>(.*?)<\/code><\/pre>/is',
@@ -174,52 +156,359 @@ class Markdown_Code_Block {
         $css_url  = plugin_dir_url(__FILE__)  . 'assets/css/';
         $css_path = plugin_dir_path(__FILE__) . 'assets/css/';
 
-        // Prism 主题（prism.css）
         if (file_exists($css_path . 'prism.css')) {
-            wp_enqueue_style('prism-css', $css_url . 'prism.css', array(), '2.1.1');
+            wp_enqueue_style('prism-css', $css_url . 'prism.css', array(), '2.1.3');
         }
 
-        // 代码块样式
         wp_enqueue_style(
             'md-code-block-style',
             plugin_dir_url(__FILE__) . 'assets/css/md-code-block.css',
             array('prism-css'),
-            '2.1.1'
+            '2.1.3'
         );
 
-        // Prism.js（合并包，33 种语言，无 autoloader）
+        $this->add_dynamic_theme_styles();
         $this->maybe_enqueue_prism();
 
-        // 代码块脚本（依赖 prism 确保 Prism 先加载）
         wp_enqueue_script(
             'md-code-block-script',
             plugin_dir_url(__FILE__) . 'assets/js/md-code-block.js',
             array('prism'),
-            '2.1.1',
+            '2.1.3',
             true
         );
-        
-        // 传递设置给JS
+
         $options = get_option('md_code_block_settings', array());
         wp_localize_script('md-code-block-script', 'MDCodeBlockSettings', array(
             'showLineNumbers'  => !empty($options['show_line_numbers']),
-            'showCopyButton'   => isset($options['show_copy_button']) ? $options['show_copy_button'] : true,
+            'showCopyButton'   => !empty($options['show_copy_button']),
             'showCollapseButton' => !empty($options['show_collapse_button']),
-            'wrapDefault'      => true  // 默认换行
+            'wrapDefault'      => true,
+            'autoCollapse'     => isset($options['auto_collapse']) ? (bool) $options['auto_collapse'] : false,
+            'collapseThreshold' => isset($options['collapse_threshold']) ? (int) $options['collapse_threshold'] : 20,
         ));
     }
 
     /**
+     * 添加动态主题样式
+     */
+    private function add_dynamic_theme_styles() {
+        $options = get_option('md_code_block_settings', array());
+        $theme_mode = isset($options['theme_mode']) ? $options['theme_mode'] : 'auto';
+
+        if ($theme_mode === 'dark') {
+            wp_add_inline_style('md-code-block-style', '
+                .md-code-block.theme-dark,
+                .md-code-block[data-theme-mode="dark"] {
+                    border-color: #30363d;
+                    background: #161b22;
+                }
+                .md-code-block.theme-dark .code-container,
+                .md-code-block[data-theme-mode="dark"] .code-container {
+                    background: #0d1117;
+                    color: #c9d1d9;
+                }
+                .md-code-block.theme-dark .code-header,
+                .md-code-block[data-theme-mode="dark"] .code-header {
+                    background: #21262d;
+                    border-color: #30363d;
+                    color: #8b949e;
+                }
+                .md-code-block.theme-dark .code-title,
+                .md-code-block[data-theme-mode="dark"] .code-title { color: #8b949e; }
+                .md-code-block.theme-dark .toggle-btn,
+                .md-code-block[data-theme-mode="dark"] .toggle-btn { color: #8b949e; }
+                .md-code-block.theme-dark .toggle-btn:hover,
+                .md-code-block[data-theme-mode="dark"] .toggle-btn:hover { background: rgba(255,255,255,0.08); color: #c9d1d9; }
+                .md-code-block.theme-dark .toggle-btn.active,
+                .md-code-block[data-theme-mode="dark"] .toggle-btn.active { background: rgba(255,255,255,0.12); color: #c9d1d9; }
+                .md-code-block.theme-dark .copy-code-btn,
+                .md-code-block[data-theme-mode="dark"] .copy-code-btn { color: #8b949e; }
+                .md-code-block.theme-dark .copy-code-btn:hover,
+                .md-code-block[data-theme-mode="dark"] .copy-code-btn:hover { background: rgba(255,255,255,0.08); color: #c9d1d9; }
+                .md-code-block.theme-dark .copy-code-btn.copied,
+                .md-code-block[data-theme-mode="dark"] .copy-code-btn.copied { color: #7ee787; }
+                .md-code-block.theme-dark .collapse-code-btn,
+                .md-code-block[data-theme-mode="dark"] .collapse-code-btn { color: #8b949e; }
+                .md-code-block.theme-dark .collapse-code-btn:hover,
+                .md-code-block[data-theme-mode="dark"] .collapse-code-btn:hover { background: rgba(255,255,255,0.08); color: #c9d1d9; }
+
+                /* 深色行号 */
+                .md-code-block.theme-dark.line-numbers .line-numbers-rows,
+                .md-code-block[data-theme-mode="dark"].line-numbers .line-numbers-rows {
+                    color: #484f58;
+                    background: rgba(255,255,255,0.03);
+                    border-right-color: rgba(255,255,255,0.08);
+                }
+
+                /* 深色语法高亮 */
+                .md-code-block.theme-dark .code-container code[class*="language-"],
+                .md-code-block.theme-dark .code-container pre[class*="language-"],
+                .md-code-block[data-theme-mode="dark"] .code-container code[class*="language-"],
+                .md-code-block[data-theme-mode="dark"] .code-container pre[class*="language-"] { color: #c9d1d9; }
+                .md-code-block.theme-dark .code-container .token.comment,
+                .md-code-block.theme-dark .code-container .token.prolog,
+                .md-code-block.theme-dark .code-container .token.doctype,
+                .md-code-block.theme-dark .code-container .token.cdata,
+                .md-code-block[data-theme-mode="dark"] .code-container .token.comment,
+                .md-code-block[data-theme-mode="dark"] .code-container .token.prolog,
+                .md-code-block[data-theme-mode="dark"] .code-container .token.doctype,
+                .md-code-block[data-theme-mode="dark"] .code-container .token.cdata { color: #8b949e; }
+                .md-code-block.theme-dark .code-container .token.punctuation,
+                .md-code-block[data-theme-mode="dark"] .code-container .token.punctuation { color: #c9d1d9; }
+                .md-code-block.theme-dark .code-container .token.property,
+                .md-code-block.theme-dark .code-container .token.tag,
+                .md-code-block.theme-dark .code-container .token.boolean,
+                .md-code-block.theme-dark .code-container .token.number,
+                .md-code-block.theme-dark .code-container .token.constant,
+                .md-code-block.theme-dark .code-container .token.symbol,
+                .md-code-block[data-theme-mode="dark"] .code-container .token.property,
+                .md-code-block[data-theme-mode="dark"] .code-container .token.tag,
+                .md-code-block[data-theme-mode="dark"] .code-container .token.boolean,
+                .md-code-block[data-theme-mode="dark"] .code-container .token.number,
+                .md-code-block[data-theme-mode="dark"] .code-container .token.constant,
+                .md-code-block[data-theme-mode="dark"] .code-container .token.symbol { color: #79c0ff; }
+                .md-code-block.theme-dark .code-container .token.selector,
+                .md-code-block.theme-dark .code-container .token.attr-name,
+                .md-code-block.theme-dark .code-container .token.string,
+                .md-code-block.theme-dark .code-container .token.char,
+                .md-code-block.theme-dark .code-container .token.builtin,
+                .md-code-block[data-theme-mode="dark"] .code-container .token.selector,
+                .md-code-block[data-theme-mode="dark"] .code-container .token.attr-name,
+                .md-code-block[data-theme-mode="dark"] .code-container .token.string,
+                .md-code-block[data-theme-mode="dark"] .code-container .token.char,
+                .md-code-block[data-theme-mode="dark"] .code-container .token.builtin { color: #a5d6ff; }
+                .md-code-block.theme-dark .code-container .token.operator,
+                .md-code-block.theme-dark .code-container .token.entity,
+                .md-code-block.theme-dark .code-container .token.url,
+                .md-code-block[data-theme-mode="dark"] .code-container .token.operator,
+                .md-code-block[data-theme-mode="dark"] .code-container .token.entity,
+                .md-code-block[data-theme-mode="dark"] .code-container .token.url { color: #ff7b72; }
+                .md-code-block.theme-dark .code-container .token.atrule,
+                .md-code-block.theme-dark .code-container .token.attr-value,
+                .md-code-block.theme-dark .code-container .token.keyword,
+                .md-code-block[data-theme-mode="dark"] .code-container .token.atrule,
+                .md-code-block[data-theme-mode="dark"] .code-container .token.attr-value,
+                .md-code-block[data-theme-mode="dark"] .code-container .token.keyword { color: #ff7b72; }
+                .md-code-block.theme-dark .code-container .token.function,
+                .md-code-block.theme-dark .code-container .token.function-name,
+                .md-code-block[data-theme-mode="dark"] .code-container .token.function,
+                .md-code-block[data-theme-mode="dark"] .code-container .token.function-name { color: #d2a8ff; }
+                .md-code-block.theme-dark .code-container .token.regex,
+                .md-code-block.theme-dark .code-container .token.important,
+                .md-code-block[data-theme-mode="dark"] .code-container .token.regex,
+                .md-code-block[data-theme-mode="dark"] .code-container .token.important { color: #ffa657; }
+            ');
+        } elseif ($theme_mode === 'light') {
+            wp_add_inline_style('md-code-block-style', '
+                .md-code-block.theme-light,
+                .md-code-block[data-theme-mode="light"] {
+                    border-color: #e1e4e8;
+                    background: #f6f8fa;
+                }
+                .md-code-block.theme-light .code-container,
+                .md-code-block[data-theme-mode="light"] .code-container {
+                    background: #ffffff;
+                    color: #24292e;
+                }
+                .md-code-block.theme-light .code-header,
+                .md-code-block[data-theme-mode="light"] .code-header {
+                    background: #f8f8f8;
+                    border-color: #e8e8e8;
+                    color: #666;
+                }
+                .md-code-block.theme-light .code-title,
+                .md-code-block[data-theme-mode="light"] .code-title { color: #666; }
+                .md-code-block.theme-light .toggle-btn,
+                .md-code-block[data-theme-mode="light"] .toggle-btn { color: #888; }
+                .md-code-block.theme-light .toggle-btn:hover,
+                .md-code-block[data-theme-mode="light"] .toggle-btn:hover { background: rgba(0,0,0,0.05); color: #333; }
+                .md-code-block.theme-light .toggle-btn.active,
+                .md-code-block[data-theme-mode="light"] .toggle-btn.active { background: rgba(0,0,0,0.08); color: #333; }
+                .md-code-block.theme-light .copy-code-btn,
+                .md-code-block[data-theme-mode="light"] .copy-code-btn { color: #666; }
+                .md-code-block.theme-light .copy-code-btn:hover,
+                .md-code-block[data-theme-mode="light"] .copy-code-btn:hover { background: rgba(0,0,0,0.05); color: #333; }
+                .md-code-block.theme-light .copy-code-btn.copied,
+                .md-code-block[data-theme-mode="light"] .copy-code-btn.copied { color: #22863a; }
+                .md-code-block.theme-light .collapse-code-btn,
+                .md-code-block[data-theme-mode="light"] .collapse-code-btn { color: #666; }
+                .md-code-block.theme-light .collapse-code-btn:hover,
+                .md-code-block[data-theme-mode="light"] .collapse-code-btn:hover { background: rgba(0,0,0,0.05); color: #333; }
+
+                /* 浅色行号 */
+                .md-code-block.theme-light.line-numbers .line-numbers-rows,
+                .md-code-block[data-theme-mode="light"].line-numbers .line-numbers-rows {
+                    color: #999;
+                    background: rgba(0,0,0,0.03);
+                    border-right-color: rgba(0,0,0,0.06);
+                }
+
+                /* 浅色语法高亮 */
+                .md-code-block.theme-light .code-container .token.comment,
+                .md-code-block.theme-light .code-container .token.prolog,
+                .md-code-block.theme-light .code-container .token.doctype,
+                .md-code-block.theme-light .code-container .token.cdata,
+                .md-code-block[data-theme-mode="light"] .code-container .token.comment,
+                .md-code-block[data-theme-mode="light"] .code-container .token.prolog,
+                .md-code-block[data-theme-mode="light"] .code-container .token.doctype,
+                .md-code-block[data-theme-mode="light"] .code-container .token.cdata { color: #6a737d; }
+                .md-code-block.theme-light .code-container .token.punctuation,
+                .md-code-block[data-theme-mode="light"] .code-container .token.punctuation { color: #24292e; }
+                .md-code-block.theme-light .code-container .token.property,
+                .md-code-block.theme-light .code-container .token.tag,
+                .md-code-block.theme-light .code-container .token.boolean,
+                .md-code-block.theme-light .code-container .token.number,
+                .md-code-block.theme-light .code-container .token.constant,
+                .md-code-block.theme-light .code-container .token.symbol,
+                .md-code-block[data-theme-mode="light"] .code-container .token.property,
+                .md-code-block[data-theme-mode="light"] .code-container .token.tag,
+                .md-code-block[data-theme-mode="light"] .code-container .token.boolean,
+                .md-code-block[data-theme-mode="light"] .code-container .token.number,
+                .md-code-block[data-theme-mode="light"] .code-container .token.constant,
+                .md-code-block[data-theme-mode="light"] .code-container .token.symbol { color: #005cc5; }
+                .md-code-block.theme-light .code-container .token.selector,
+                .md-code-block.theme-light .code-container .token.attr-name,
+                .md-code-block.theme-light .code-container .token.string,
+                .md-code-block.theme-light .code-container .token.char,
+                .md-code-block.theme-light .code-container .token.builtin,
+                .md-code-block[data-theme-mode="light"] .code-container .token.selector,
+                .md-code-block[data-theme-mode="light"] .code-container .token.attr-name,
+                .md-code-block[data-theme-mode="light"] .code-container .token.string,
+                .md-code-block[data-theme-mode="light"] .code-container .token.char,
+                .md-code-block[data-theme-mode="light"] .code-container .token.builtin { color: #032f62; }
+                .md-code-block.theme-light .code-container .token.operator,
+                .md-code-block.theme-light .code-container .token.entity,
+                .md-code-block.theme-light .code-container .token.url,
+                .md-code-block[data-theme-mode="light"] .code-container .token.operator,
+                .md-code-block[data-theme-mode="light"] .code-container .token.entity,
+                .md-code-block[data-theme-mode="light"] .code-container .token.url { color: #d73a49; }
+                .md-code-block.theme-light .code-container .token.atrule,
+                .md-code-block.theme-light .code-container .token.attr-value,
+                .md-code-block.theme-light .code-container .token.keyword,
+                .md-code-block[data-theme-mode="light"] .code-container .token.atrule,
+                .md-code-block[data-theme-mode="light"] .code-container .token.attr-value,
+                .md-code-block[data-theme-mode="light"] .code-container .token.keyword { color: #d73a49; }
+                .md-code-block.theme-light .code-container .token.function,
+                .md-code-block.theme-light .code-container .token.function-name,
+                .md-code-block[data-theme-mode="light"] .code-container .token.function,
+                .md-code-block[data-theme-mode="light"] .code-container .token.function-name { color: #6f42c1; }
+                .md-code-block.theme-light .code-container .token.regex,
+                .md-code-block.theme-light .code-container .token.important,
+                .md-code-block[data-theme-mode="light"] .code-container .token.regex,
+                .md-code-block[data-theme-mode="light"] .code-container .token.important { color: #e36209; }
+            ');
+        } else {
+            wp_add_inline_style('md-code-block-style', '
+                .md-code-block.theme-auto,
+                .md-code-block[data-theme-mode="auto"] {
+                    border-color: #e1e4e8;
+                    background: #f6f8fa;
+                }
+                .md-code-block.theme-auto .code-container,
+                .md-code-block[data-theme-mode="auto"] .code-container {
+                    background: #ffffff;
+                    color: #24292e;
+                }
+                .md-code-block.theme-auto .code-header,
+                .md-code-block[data-theme-mode="auto"] .code-header {
+                    background: #f8f8f8;
+                    border-color: #e8e8e8;
+                    color: #666;
+                }
+                .md-code-block.theme-auto .code-title,
+                .md-code-block[data-theme-mode="auto"] .code-title { color: #666; }
+                .md-code-block.theme-auto .toggle-btn,
+                .md-code-block[data-theme-mode="auto"] .toggle-btn { color: #888; }
+                .md-code-block.theme-auto .toggle-btn:hover,
+                .md-code-block[data-theme-mode="auto"] .toggle-btn:hover { background: rgba(0,0,0,0.05); color: #333; }
+                .md-code-block.theme-auto .toggle-btn.active,
+                .md-code-block[data-theme-mode="auto"] .toggle-btn.active { background: rgba(0,0,0,0.08); color: #333; }
+                .md-code-block.theme-auto .copy-code-btn,
+                .md-code-block[data-theme-mode="auto"] .copy-code-btn { color: #666; }
+                .md-code-block.theme-auto .copy-code-btn:hover,
+                .md-code-block[data-theme-mode="auto"] .copy-code-btn:hover { background: rgba(0,0,0,0.05); color: #333; }
+                .md-code-block.theme-auto .copy-code-btn.copied,
+                .md-code-block[data-theme-mode="auto"] .copy-code-btn.copied { color: #22863a; }
+                .md-code-block.theme-auto .collapse-code-btn,
+                .md-code-block[data-theme-mode="auto"] .collapse-code-btn { color: #666; }
+                .md-code-block.theme-auto .collapse-code-btn:hover,
+                .md-code-block[data-theme-mode="auto"] .collapse-code-btn:hover { background: rgba(0,0,0,0.05); color: #333; }
+
+                /* 自动模式行号 */
+                .md-code-block.theme-auto.line-numbers .line-numbers-rows,
+                .md-code-block[data-theme-mode="auto"].line-numbers .line-numbers-rows {
+                    color: #999;
+                    background: rgba(0,0,0,0.03);
+                    border-right-color: rgba(0,0,0,0.06);
+                }
+
+                /* 自动模式语法高亮 */
+                .md-code-block.theme-auto .code-container .token.comment,
+                .md-code-block.theme-auto .code-container .token.prolog,
+                .md-code-block.theme-auto .code-container .token.doctype,
+                .md-code-block.theme-auto .code-container .token.cdata,
+                .md-code-block[data-theme-mode="auto"] .code-container .token.comment,
+                .md-code-block[data-theme-mode="auto"] .code-container .token.prolog,
+                .md-code-block[data-theme-mode="auto"] .code-container .token.doctype,
+                .md-code-block[data-theme-mode="auto"] .code-container .token.cdata { color: #6a737d; }
+                .md-code-block.theme-auto .code-container .token.punctuation,
+                .md-code-block[data-theme-mode="auto"] .code-container .token.punctuation { color: #24292e; }
+                .md-code-block.theme-auto .code-container .token.property,
+                .md-code-block.theme-mode="auto"] .code-container .token.tag,
+                .md-code-block.theme-auto .code-container .token.boolean,
+                .md-code-block.theme-auto .code-container .token.number,
+                .md-code-block.theme-auto .code-container .token.constant,
+                .md-code-block.theme-auto .code-container .token.symbol,
+                .md-code-block[data-theme-mode="auto"] .code-container .token.property,
+                .md-code-block[data-theme-mode="auto"] .code-container .token.tag,
+                .md-code-block[data-theme-mode="auto"] .code-container .token.boolean,
+                .md-code-block[data-theme-mode="auto"] .code-container .token.number,
+                .md-code-block[data-theme-mode="auto"] .code-container .token.constant,
+                .md-code-block[data-theme-mode="auto"] .code-container .token.symbol { color: #005cc5; }
+                .md-code-block.theme-auto .code-container .token.selector,
+                .md-code-block.theme-auto .code-container .token.attr-name,
+                .md-code-block.theme-auto .code-container .token.string,
+                .md-code-block.theme-auto .code-container .token.char,
+                .md-code-block.theme-auto .code-container .token.builtin,
+                .md-code-block[data-theme-mode="auto"] .code-container .token.selector,
+                .md-code-block[data-theme-mode="auto"] .code-container .token.attr-name,
+                .md-code-block[data-theme-mode="auto"] .code-container .token.string,
+                .md-code-block[data-theme-mode="auto"] .code-container .token.char,
+                .md-code-block[data-theme-mode="auto"] .code-container .token.builtin { color: #032f62; }
+                .md-code-block.theme-auto .code-container .token.operator,
+                .md-code-block.theme-auto .code-container .token.entity,
+                .md-code-block.theme-auto .code-container .token.url,
+                .md-code-block[data-theme-mode="auto"] .code-container .token.operator,
+                .md-code-block[data-theme-mode="auto"] .code-container .token.entity,
+                .md-code-block[data-theme-mode="auto"] .code-container .token.url { color: #d73a49; }
+                .md-code-block.theme-auto .code-container .token.atrule,
+                .md-code-block.theme-auto .code-container .token.attr-value,
+                .md-code-block.theme-auto .code-container .token.keyword,
+                .md-code-block[data-theme-mode="auto"] .code-container .token.atrule,
+                .md-code-block[data-theme-mode="auto"] .code-container .token.attr-value,
+                .md-code-block[data-theme-mode="auto"] .code-container .token.keyword { color: #d73a49; }
+                .md-code-block.theme-auto .code-container .token.function,
+                .md-code-block.theme-auto .code-container .token.function-name,
+                .md-code-block[data-theme-mode="auto"] .code-container .token.function,
+                .md-code-block[data-theme-mode="auto"] .code-container .token.function-name { color: #6f42c1; }
+                .md-code-block.theme-auto .code-container .token.regex,
+                .md-code-block.theme-auto .code-container .token.important,
+                .md-code-block[data-theme-mode="auto"] .code-container .token.regex,
+                .md-code-block[data-theme-mode="auto"] .code-container .token.important { color: #e36209; }
+            ');
+        }
+    }
+
+    /**
      * 加载 Prism.js
-     * 全部 18 个语言组件已合并进 assets/js/prism.js（33 种语言，无 autoloader）
-     * 只加载一个文件，无需依赖链，无需外网
      */
     private function maybe_enqueue_prism() {
         $js_url  = plugin_dir_url(__FILE__)  . 'assets/js/';
         $js_path = plugin_dir_path(__FILE__) . 'assets/js/';
 
         if (file_exists($js_path . 'prism.js')) {
-            wp_enqueue_script('prism', $js_url . 'prism.js', array(), '2.1.1', true);
+            wp_enqueue_script('prism', $js_url . 'prism.js', array(), '2.1.3', true);
         }
     }
 
@@ -227,10 +516,8 @@ class Markdown_Code_Block {
      * 禁用 WordPress 默认代码块样式
      */
     public function disable_default_code_block_styles() {
-        // 移除默认的代码块样式
         wp_dequeue_style('wp-block-code');
 
-        // 为仍然存在的默认代码块添加基本样式
         if (!wp_style_is('md-code-block-style', 'enqueued')) {
             wp_add_inline_style('md-code-block-style', '
                 .wp-block-code:not(.md-code-block) {
@@ -276,7 +563,7 @@ class Markdown_Code_Block {
                 'md-code-block-admin',
                 plugin_dir_url(__FILE__) . 'assets/css/admin-editor.css',
                 array(),
-                '2.1.1'
+                '2.1.3'
             );
         }
     }
@@ -289,7 +576,7 @@ class Markdown_Code_Block {
             'md-code-block-gutenberg',
             plugin_dir_url(__FILE__) . 'assets/js/gutenberg-block.js',
             array('wp-blocks', 'wp-element', 'wp-editor', 'wp-compose', 'wp-data'),
-            '2.1.1',
+            '2.1.3',
             true
         );
 
@@ -297,7 +584,7 @@ class Markdown_Code_Block {
             'md-code-block-gutenberg-style',
             plugin_dir_url(__FILE__) . 'assets/css/gutenberg-block.css',
             array(),
-            '2.1.1'
+            '2.1.3'
         );
     }
 
@@ -384,7 +671,6 @@ class Markdown_Code_Block_Settings {
     public function register_settings() {
         register_setting('md_code_block_settings_group', 'md_code_block_settings', array($this, 'sanitize_settings'));
 
-        // 常规设置部分
         add_settings_section(
             'md_code_block_general',
             '常规设置',
@@ -392,7 +678,6 @@ class Markdown_Code_Block_Settings {
             'md_code_block_settings'
         );
 
-        // 显示设置部分
         add_settings_section(
             'md_code_block_display',
             '显示设置',
@@ -400,7 +685,6 @@ class Markdown_Code_Block_Settings {
             'md_code_block_settings'
         );
 
-        // 添加设置字段
         $this->add_settings_fields();
     }
 
@@ -408,7 +692,6 @@ class Markdown_Code_Block_Settings {
      * 添加设置字段
      */
     private function add_settings_fields() {
-        // 默认语言
         add_settings_field(
             'default_language',
             '默认编程语言',
@@ -417,7 +700,6 @@ class Markdown_Code_Block_Settings {
             'md_code_block_general'
         );
 
-        // 主题模式
         add_settings_field(
             'theme_mode',
             '主题模式',
@@ -426,7 +708,6 @@ class Markdown_Code_Block_Settings {
             'md_code_block_general'
         );
 
-        // 显示行号
         add_settings_field(
             'show_line_numbers',
             '显示行号',
@@ -435,7 +716,6 @@ class Markdown_Code_Block_Settings {
             'md_code_block_display'
         );
 
-        // 显示复制按钮
         add_settings_field(
             'show_copy_button',
             '显示复制按钮',
@@ -444,7 +724,6 @@ class Markdown_Code_Block_Settings {
             'md_code_block_display'
         );
 
-        // 显示折叠按钮
         add_settings_field(
             'show_collapse_button',
             '显示折叠按钮',
@@ -453,7 +732,6 @@ class Markdown_Code_Block_Settings {
             'md_code_block_display'
         );
 
-        // 自动折叠长代码
         add_settings_field(
             'auto_collapse',
             '自动折叠长代码',
@@ -462,7 +740,6 @@ class Markdown_Code_Block_Settings {
             'md_code_block_display'
         );
 
-        // 折叠阈值
         add_settings_field(
             'collapse_threshold',
             '折叠阈值（行数）',
@@ -609,18 +886,15 @@ class Markdown_Code_Block_Settings {
     public function sanitize_settings($input) {
         $sanitized = array();
 
-        // 清理默认语言
         if (isset($input['default_language'])) {
             $sanitized['default_language'] = sanitize_text_field($input['default_language']);
         }
 
-        // 清理主题模式
         if (isset($input['theme_mode'])) {
             $allowed_modes = array('auto', 'light', 'dark');
             $sanitized['theme_mode'] = in_array($input['theme_mode'], $allowed_modes) ? $input['theme_mode'] : 'auto';
         }
 
-        // 清理复选框选项
         $checkboxes = array(
             'show_line_numbers',
             'show_copy_button',
@@ -632,7 +906,6 @@ class Markdown_Code_Block_Settings {
             $sanitized[$checkbox] = isset($input[$checkbox]) ? 1 : 0;
         }
 
-        // 清理折叠阈值
         if (isset($input['collapse_threshold'])) {
             $threshold = intval($input['collapse_threshold']);
             $sanitized['collapse_threshold'] = max(5, min(100, $threshold));
@@ -651,10 +924,8 @@ class Markdown_Code_Block_Settings {
     }
 }
 
-// 初始化插件
 new Markdown_Code_Block();
 
-// 创建必要的目录
 register_activation_hook(__FILE__, 'md_code_block_activate');
 function md_code_block_activate() {
     $assets_dir = plugin_dir_path(__FILE__) . 'assets';
@@ -667,7 +938,6 @@ function md_code_block_activate() {
         }
     }
 
-    // 设置默认选项
-    update_option('md_code_block_version', '1.0.1');
+    update_option('md_code_block_version', '1.0.3');
 }
 ?>
