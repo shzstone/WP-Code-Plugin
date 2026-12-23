@@ -1,318 +1,656 @@
 /* ============================================================
-   md-code-block.css
+   WP Code Plugin — Frontend Styles (v2.3.0)
+   所有主题颜色通过 --mdcb-* CSS 变量注入，浏览器可长期缓存本文件
    ============================================================ */
 
 .md-code-block {
+    --mdcb-bg: #ffffff;
+    --mdcb-header-bg: #f6f8fa;
+    --mdcb-border: #d0d7de;
+    --mdcb-text: #24292f;
+    --mdcb-muted: #57606a;
+    --mdcb-gutter-bg: #f6f8fa;
+    --mdcb-gutter-text: #8c959f;
+    --mdcb-btn-hover: rgba(31, 35, 40, 0.06);
+    --mdcb-btn-active: rgba(9, 105, 218, 0.10);
+    --mdcb-accent: #0969da;
+    --mdcb-success: #1a7f37;
+    --mdcb-danger: #cf222e;
+    --mdcb-selection: rgba(9, 105, 218, 0.16);
+    --mdcb-shadow: 0 1px 2px rgba(31, 35, 40, 0.04), 0 4px 12px rgba(31, 35, 40, 0.03);
+    --mdcb-scrollbar: rgba(31, 35, 40, 0.22);
+    --mdcb-tok-comment: #6e7781;
+    --mdcb-tok-punct: #24292f;
+    --mdcb-tok-prop: #0550ae;
+    --mdcb-tok-string: #0a3069;
+    --mdcb-tok-op: #cf222e;
+    --mdcb-tok-keyword: #cf222e;
+    --mdcb-tok-func: #8250df;
+    --mdcb-tok-regex: #953800;
+    --mdcb-tok-class: #953800;
+
+    --mdcb-font-size: 14px;
+    --mdcb-line-height: 23px;
+    --mdcb-pad-y: 16px;
+    --mdcb-gutter-w: 3.3em;
+    --mdcb-code-pl: 4.1em;
+    --mdcb-radius: 10px;
+    --mdcb-font-mono: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', 'SFMono-Regular', ui-monospace, Menlo, Monaco, Consolas, 'Liberation Mono', monospace;
+
+    position: relative;
     margin: 1.5em 0;
-    border-radius: 6px;
-    border: 1px solid #e1e4e8;
+    border: 1px solid var(--mdcb-border);
+    border-radius: var(--mdcb-radius);
+    background: var(--mdcb-bg);
+    box-shadow: var(--mdcb-shadow);
     overflow: hidden;
+    contain: layout style;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
-/* --- 顶部栏 --- */
+/* ---------- 顶部工具栏 ---------- */
 .md-code-block .code-header {
     display: flex;
-    justify-content: space-between;
     align-items: center;
-    padding: 2px 12px;
-    background: #f8f8f8;
-    border-bottom: 1px solid #e8e8e8;
-    gap: 8px;
-    font-size: 12px;
-    line-height: 1;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 8px 14px;
+    min-height: 40px;
+    box-sizing: border-box;
+    background: var(--mdcb-header-bg);
+    border-bottom: 1px solid var(--mdcb-border);
+    color: var(--mdcb-muted);
+    user-select: none;
+    -webkit-user-select: none;
 }
 
 .md-code-block .code-title {
-    font-weight: 500;
-    font-size: 12px;
-    color: #666;
-    font-family: system-ui, sans-serif;
-    display: flex;
+    display: inline-flex;
     align-items: center;
-    gap: 8px;
-    flex: 1;
+    min-width: 0;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+    font-size: 12.5px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    color: var(--mdcb-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
+/* 可选 macOS 风格三色窗口圆点（纯 CSS 实现，零额外 DOM） */
+.md-code-block.has-mac-dots .code-title {
+    position: relative;
+    padding-left: 52px;
+}
+.md-code-block.has-mac-dots .code-title::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #ff5f56;
+    box-shadow: 16px 0 0 #ffbd2e, 32px 0 0 #27c93f;
+    opacity: 0.92;
+}
+
+/* ---------- 工具栏按钮 ---------- */
 .md-code-block .code-controls {
-    display: flex;
+    display: inline-flex;
     align-items: center;
-    gap: 8px;
+    gap: 4px;
     flex-shrink: 0;
 }
 
-.md-code-block .code-dots {
-    display: none;
-}
-
-/* --- 开关按钮样式 --- */
-.md-code-block .toggle-btn {
+.md-code-block .toggle-btn,
+.md-code-block .copy-code-btn,
+.md-code-block .collapse-code-btn {
+    appearance: none;
+    -webkit-appearance: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    margin: 0;
+    padding: 4px 9px;
+    border: 1px solid transparent;
+    border-radius: 6px;
     background: transparent;
-    color: #888;
-    border: none;
-    padding: 2px 6px;
-    font-size: 11px;
+    color: var(--mdcb-muted);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.4;
     cursor: pointer;
-    font-family: inherit;
     white-space: nowrap;
-    border-radius: 3px;
-    transition: background 0.15s, color 0.15s;
+    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
 }
-.md-code-block .toggle-btn:hover {
-    background: rgba(0,0,0,0.05);
-    color: #333;
+
+.md-code-block .collapse-code-btn {
+    min-width: 26px;
+    padding: 4px 6px;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.2;
 }
+
+.md-code-block .toggle-btn:hover,
+.md-code-block .copy-code-btn:hover,
+.md-code-block .collapse-code-btn:hover {
+    background: var(--mdcb-btn-hover);
+    color: var(--mdcb-text);
+}
+
+.md-code-block .toggle-btn:active,
+.md-code-block .copy-code-btn:active,
+.md-code-block .collapse-code-btn:active {
+    transform: scale(0.96);
+}
+
+.md-code-block .toggle-btn:focus-visible,
+.md-code-block .copy-code-btn:focus-visible,
+.md-code-block .collapse-code-btn:focus-visible,
+.md-code-block .code-container:focus-visible {
+    outline: 2px solid var(--mdcb-accent);
+    outline-offset: -2px;
+}
+
 .md-code-block .toggle-btn.active {
-    background: rgba(0,0,0,0.08);
-    color: #333;
+    background: var(--mdcb-btn-active);
+    color: var(--mdcb-accent);
 }
 
-/* --- 代码区（滚动条在这里） --- */
+.md-code-block .copy-code-btn.copied {
+    color: var(--mdcb-success);
+    background: var(--mdcb-btn-hover);
+}
+
+.md-code-block .copy-code-btn.failed {
+    color: var(--mdcb-danger);
+}
+
+/* 轻量 SVG Mask 图标 */
+.md-code-block .wrap-toggle::before,
+.md-code-block .line-toggle::before,
+.md-code-block .copy-code-btn::before {
+    content: '';
+    display: inline-block;
+    width: 13px;
+    height: 13px;
+    flex-shrink: 0;
+    background-color: currentColor;
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+    -webkit-mask-position: center;
+    mask-position: center;
+    -webkit-mask-size: contain;
+    mask-size: contain;
+}
+
+.md-code-block .wrap-toggle::before {
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.6%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M2%204h12M2%208h9a2.5%202.5%200%200%201%200%205H8m0%200%202-2m-2%202%202%202M2%2012h3%22%2F%3E%3C%2Fsvg%3E");
+    mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.6%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M2%204h12M2%208h9a2.5%202.5%200%200%201%200%205H8m0%200%202-2m-2%202%202%202M2%2012h3%22%2F%3E%3C%2Fsvg%3E");
+}
+
+.md-code-block .line-toggle::before {
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.5%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M6%202.5%204.5%2013.5M11.5%202.5%2010%2013.5M2.5%206h11M2%2010h11%22%2F%3E%3C%2Fsvg%3E");
+    mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.5%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M6%202.5%204.5%2013.5M11.5%202.5%2010%2013.5M2.5%206h11M2%2010h11%22%2F%3E%3C%2Fsvg%3E");
+}
+
+.md-code-block .copy-code-btn::before {
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20x%3D%225.5%22%20y%3D%225.5%22%20width%3D%228%22%20height%3D%228%22%20rx%3D%221.5%22%2F%3E%3Cpath%20d%3D%22M3.5%2010.5H3A1.5%201.5%200%200%201%201.5%209V3A1.5%201.5%200%200%201%203%201.5h6A1.5%201.5%200%200%201%2010.5%203v.5%22%2F%3E%3C%2Fsvg%3E");
+    mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20x%3D%225.5%22%20y%3D%225.5%22%20width%3D%228%22%20height%3D%228%22%20rx%3D%221.5%22%2F%3E%3Cpath%20d%3D%22M3.5%2010.5H3A1.5%201.5%200%200%201%201.5%209V3A1.5%201.5%200%200%201%203%201.5h6A1.5%201.5%200%200%201%2010.5%203v.5%22%2F%3E%3C%2Fsvg%3E");
+}
+
+.md-code-block .copy-code-btn.copied::before {
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M3%208.5%206.5%2012%2013%204.5%22%2F%3E%3C%2Fsvg%3E");
+    mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M3%208.5%206.5%2012%2013%204.5%22%2F%3E%3C%2Fsvg%3E");
+}
+
+/* ---------- 代码容器（统一整数像素行高与盒模型，确保行号零误差对齐） ---------- */
 .md-code-block .code-container {
-    margin: 0;
-    padding: 16px;
-    max-height: 80em;
-    overflow: auto !important;
-    background: #f6f8fa;
-    font-family: Consolas, Monaco, 'Liberation Mono', Courier, monospace;
-    font-size: 13px;
-    line-height: 1.6;
-}
-
-.md-code-block pre.code-container {
-    margin: 0;
-    padding: 0;
-    background: transparent;
-    border: none;
-    border-radius: 0;
-    white-space: pre;
-    overflow: auto !important;
-}
-
-.md-code-block pre.code-container code {
+    position: relative !important;
     display: block;
-    padding: 0;
-    background: transparent;
-    border: none;
-    font-family: inherit;
-    font-size: inherit;
-    color: inherit;
-    white-space: inherit;
-    overflow-wrap: normal;
-    word-break: normal;
+    margin: 0 !important;
+    padding: var(--mdcb-pad-y) 18px !important;
+    box-sizing: border-box !important;
+    border: 0;
+    border-radius: 0;
+    background: var(--mdcb-bg);
+    color: var(--mdcb-text);
+    font-family: var(--mdcb-font-mono) !important;
+    font-size: var(--mdcb-font-size) !important;
+    line-height: var(--mdcb-line-height) !important;
+    tab-size: 4;
+    -moz-tab-size: 4;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+    scrollbar-color: var(--mdcb-scrollbar) transparent;
 }
 
-/* --- 换行模式 --- */
 .md-code-block.wrap-enabled .code-container {
     white-space: pre-wrap !important;
-    word-wrap: break-word !important;
+    word-break: normal !important;
     overflow-wrap: break-word !important;
 }
-.md-code-block.wrap-enabled .code-container code {
-    white-space: pre-wrap !important;
+
+.md-code-block:not(.wrap-enabled) .code-container {
+    white-space: pre !important;
+    word-break: normal !important;
+    overflow-wrap: normal !important;
 }
 
-/* --- 行号模式 --- */
-.md-code-block.line-numbers .code-container {
-    position: relative;
-    padding-left: 3.5em !important;
-}
-.md-code-block.line-numbers .line-numbers-rows {
-    position: absolute;
-    left: 0;
-    top: 0;
-    width: 3em;
-    padding: 16px 4px 16px 0;
-    text-align: right;
-    font-size: inherit;
-    line-height: inherit;
-    color: #999;
-    background: rgba(0,0,0,0.03);
-    border-right: 1px solid rgba(0,0,0,0.06);
-    pointer-events: none;
-    user-select: none;
-    overflow: hidden;
-}
-.md-code-block.line-numbers .line-numbers-rows span {
-    display: block;
-    line-height: inherit;
+.md-code-block.line-numbers:not(.mdcb-grid):not(.mdcb-chunked) .code-container {
+    padding-left: var(--mdcb-code-pl) !important;
 }
 
-/* ============================================================
-   Prism Token 颜色（GitHub 浅色风格）
-   ============================================================ */
+.md-code-block .code-container::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+.md-code-block .code-container::-webkit-scrollbar-track {
+    background: transparent;
+}
+.md-code-block .code-container::-webkit-scrollbar-thumb {
+    background: var(--mdcb-scrollbar);
+    border-radius: 999px;
+    border: 2px solid transparent;
+    background-clip: padding-box;
+}
 
-/* 高优先级切断 Prism 默认色 */
+.md-code-block .code-container > code,
 .md-code-block .code-container code[class*="language-"],
 .md-code-block .code-container pre[class*="language-"] {
-    color: #24292e;
+    position: static !important;
+    display: block !important;
+    width: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
     background: transparent;
+    color: var(--mdcb-text);
+    font-family: inherit !important;
+    font-size: inherit !important;
+    line-height: inherit !important;
+    white-space: inherit !important;
+    word-break: inherit !important;
+    overflow-wrap: inherit !important;
     text-shadow: none;
 }
 
+.md-code-block .code-container ::selection {
+    background: var(--mdcb-selection);
+}
+
+/* ---------- 行号栏 ---------- */
+.md-code-block:not(.line-numbers) .line-numbers-rows {
+    display: none !important;
+}
+
+.md-code-block.line-numbers .line-numbers-rows {
+    display: block !important;
+    position: absolute !important;
+    top: 0 !important;
+    left: 0 !important;
+    bottom: auto !important;
+    min-height: 100% !important;
+    width: var(--mdcb-gutter-w) !important;
+    margin: 0 !important;
+    padding: var(--mdcb-pad-y) 0 !important;
+    border: 0 !important;
+    border-right: 1px solid var(--mdcb-border) !important;
+    box-sizing: border-box !important;
+    color: var(--mdcb-gutter-text);
+    background: var(--mdcb-gutter-bg);
+    font-family: inherit !important;
+    font-size: inherit !important;
+    line-height: inherit !important;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: normal !important;
+    text-align: right !important;
+    pointer-events: none;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+.md-code-block.line-numbers .line-numbers-rows > * {
+    display: block !important;
+    margin: 0 !important;
+    padding: 0 0.65em 0 0 !important;
+    border: 0 !important;
+    box-sizing: border-box !important;
+    font-family: inherit !important;
+    font-size: inherit !important;
+    line-height: inherit !important;
+    text-align: right !important;
+}
+
+.md-code-block.line-numbers .line-numbers-rows > *::before {
+    font-family: inherit !important;
+    font-size: inherit !important;
+    line-height: inherit !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+}
+
+/* ---------- 统一 CSS Grid 行级对齐 + 超长代码分块虚拟化（0.00px 行号误差，零 JS 重排测算） ---------- */
+.md-code-block.mdcb-grid .code-container,
+.md-code-block.mdcb-chunked .code-container {
+    padding: 0 !important;
+}
+
+.md-code-block.mdcb-grid .code-container > code,
+.md-code-block.mdcb-chunked .code-container > code {
+    padding: 0 !important;
+}
+
+.md-code-block.mdcb-grid:not(.wrap-enabled) .code-container > code,
+.md-code-block.mdcb-chunked:not(.wrap-enabled) .code-container > code {
+    width: max-content !important;
+    min-width: 100% !important;
+}
+
+/* 未水合分块的占位与无跳动缩进 */
+.md-code-block.mdcb-chunked .mdcb-chunk {
+    display: block;
+    box-sizing: border-box;
+    padding: 0 18px;
+}
+
+.md-code-block.mdcb-chunked.line-numbers .mdcb-chunk:not(.mdcb-hydrated) {
+    padding-left: calc(var(--mdcb-gutter-w) + 16px);
+}
+
+.md-code-block.mdcb-chunked .mdcb-chunk:not(.mdcb-hydrated):first-child {
+    padding-top: var(--mdcb-pad-y);
+}
+
+.md-code-block.mdcb-chunked .mdcb-chunk:not(.mdcb-hydrated):last-child {
+    padding-bottom: var(--mdcb-pad-y);
+}
+
+.md-code-block.mdcb-chunked .mdcb-chunk:not(.mdcb-hydrated)::after {
+    content: "\200B";
+}
+
+.md-code-block.mdcb-chunked .mdcb-chunk.mdcb-hydrated {
+    padding: 0;
+}
+
+.md-code-block.mdcb-chunked.wrap-enabled .mdcb-chunk {
+    content-visibility: auto;
+}
+
+/* 每一条逻辑行：行号与代码同处同一 CSS Grid 行，天然严格对齐，任意折行/缩放/换字号均零偏差 */
+.md-code-block .mdcb-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+.md-code-block.line-numbers .mdcb-row {
+    grid-template-columns: var(--mdcb-gutter-w) minmax(0, 1fr);
+}
+
+.md-code-block:not(.wrap-enabled) .mdcb-row {
+    grid-template-columns: 1fr;
+}
+
+.md-code-block.line-numbers:not(.wrap-enabled) .mdcb-row {
+    grid-template-columns: var(--mdcb-gutter-w) 1fr;
+}
+
+.md-code-block .mdcb-ln {
+    display: none;
+}
+
+.md-code-block.line-numbers .mdcb-ln {
+    display: block;
+    align-self: stretch;
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0 0.7em 0 0;
+    min-height: var(--mdcb-line-height);
+    color: var(--mdcb-gutter-text);
+    background: var(--mdcb-gutter-bg);
+    border-right: 1px solid var(--mdcb-border);
+    font-family: inherit;
+    font-size: inherit;
+    line-height: var(--mdcb-line-height);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: normal;
+    text-align: right;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+.md-code-block .mdcb-lc {
+    display: block;
+    min-width: 0;
+    min-height: var(--mdcb-line-height);
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0 18px;
+    font-family: inherit;
+    font-size: inherit;
+    line-height: var(--mdcb-line-height);
+    white-space: inherit;
+    word-break: inherit;
+    overflow-wrap: inherit;
+}
+
+/* 单个 Grid 行单元格内安全使用 anywhere 断词，确保手机窄屏超长路径/URL/变量名不溢出裁切且无全量整形开销 */
+.md-code-block.wrap-enabled .mdcb-lc {
+    overflow-wrap: anywhere !important;
+}
+
+.md-code-block.line-numbers .mdcb-lc {
+    padding-left: 16px;
+}
+
+.md-code-block .mdcb-lc:empty::before {
+    content: "\200B";
+}
+
+/* 首行与末行上下留白，保持左侧行号背景条上下贯通无缝 */
+.md-code-block.mdcb-grid .code-container > code > .mdcb-row:first-child > .mdcb-ln,
+.md-code-block.mdcb-grid .code-container > code > .mdcb-row:first-child > .mdcb-lc,
+.md-code-block.mdcb-chunked .mdcb-chunk:first-child > .mdcb-row:first-child > .mdcb-ln,
+.md-code-block.mdcb-chunked .mdcb-chunk:first-child > .mdcb-row:first-child > .mdcb-lc {
+    padding-top: var(--mdcb-pad-y);
+}
+
+.md-code-block.mdcb-grid .code-container > code > .mdcb-row:last-child > .mdcb-ln,
+.md-code-block.mdcb-grid .code-container > code > .mdcb-row:last-child > .mdcb-lc,
+.md-code-block.mdcb-chunked .mdcb-chunk:last-child > .mdcb-row:last-child > .mdcb-ln,
+.md-code-block.mdcb-chunked .mdcb-chunk:last-child > .mdcb-row:last-child > .mdcb-lc {
+    padding-bottom: var(--mdcb-pad-y);
+}
+
+/* ---------- 折叠状态 ---------- */
+.md-code-block.collapsed .code-container {
+    max-height: var(--mdcb-collapsed-h, 200px) !important;
+    overflow: hidden !important;
+}
+
+.md-code-block.collapsed::after {
+    content: "点击展开完整代码";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 60px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding-bottom: 10px;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--mdcb-accent);
+    background: linear-gradient(to bottom, transparent, var(--mdcb-bg) 72%);
+    cursor: pointer;
+    pointer-events: auto;
+}
+
+/* ---------- 语法高亮 Token 统一映射（彻底清除 Prism 默认白底与阴影） ---------- */
+.md-code-block .code-container .token {
+    background: transparent;
+}
 .md-code-block .code-container .token.comment,
 .md-code-block .code-container .token.prolog,
 .md-code-block .code-container .token.doctype,
 .md-code-block .code-container .token.cdata {
-    color: #6a737d;
+    color: var(--mdcb-tok-comment);
+    font-style: italic;
 }
-.md-code-block .code-container .token.punctuation { color: #24292e; }
+.md-code-block .code-container .token.punctuation {
+    color: var(--mdcb-tok-punct);
+}
 .md-code-block .code-container .token.property,
 .md-code-block .code-container .token.tag,
 .md-code-block .code-container .token.boolean,
 .md-code-block .code-container .token.number,
 .md-code-block .code-container .token.constant,
-.md-code-block .code-container .token.symbol {
-    color: #005cc5;
+.md-code-block .code-container .token.symbol,
+.md-code-block .code-container .token.deleted {
+    color: var(--mdcb-tok-prop);
 }
 .md-code-block .code-container .token.selector,
 .md-code-block .code-container .token.attr-name,
 .md-code-block .code-container .token.string,
 .md-code-block .code-container .token.char,
-.md-code-block .code-container .token.builtin {
-    color: #032f62;
+.md-code-block .code-container .token.builtin,
+.md-code-block .code-container .token.inserted {
+    color: var(--mdcb-tok-string);
 }
 .md-code-block .code-container .token.operator,
 .md-code-block .code-container .token.entity,
 .md-code-block .code-container .token.url {
-    color: #d73a49;
+    color: var(--mdcb-tok-op);
+    background: transparent;
 }
 .md-code-block .code-container .token.atrule,
 .md-code-block .code-container .token.attr-value,
 .md-code-block .code-container .token.keyword {
-    color: #d73a49;
+    color: var(--mdcb-tok-keyword);
 }
 .md-code-block .code-container .token.function,
 .md-code-block .code-container .token.function-name {
-    color: #6f42c1;
+    color: var(--mdcb-tok-func);
+}
+.md-code-block .code-container .token.class-name {
+    color: var(--mdcb-tok-class);
 }
 .md-code-block .code-container .token.regex,
-.md-code-block .code-container .token.important {
-    color: #e36209;
+.md-code-block .code-container .token.important,
+.md-code-block .code-container .token.variable {
+    color: var(--mdcb-tok-regex);
 }
-.md-code-block .code-container .token.bold { font-weight: bold; }
-.md-code-block .code-container .token.italic { font-style: italic; }
-.md-code-block .code-container .token.deleted { color: #b31d28; }
-.md-code-block .code-container .token.inserted { color: #22863a; }
-
-/* --- 复制按钮 --- */
-.md-code-block .copy-code-btn {
-    background: transparent;
-    color: #666;
-    border: none;
-    padding: 2px 6px;
-    font-size: 11px;
-    cursor: pointer;
-    font-family: inherit;
-    white-space: nowrap;
-    border-radius: 3px;
+.md-code-block .code-container .token.important,
+.md-code-block .code-container .token.bold {
+    font-weight: 600;
 }
-.md-code-block .copy-code-btn:hover { background: rgba(0,0,0,0.05); color: #333; }
-.md-code-block .copy-code-btn.copied { color: #22863a; }
-.md-code-block .copy-code-btn.failed { color: #cb2431; }
-
-/* --- 折叠按钮 --- */
-.md-code-block .collapse-code-btn {
-    background: transparent;
-    border: none;
-    color: #666;
-    width: 20px;
-    height: 20px;
-    cursor: pointer;
-    font-size: 14px;
-    padding: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: 3px;
+.md-code-block .code-container .token.italic {
+    font-style: italic;
 }
-.md-code-block .collapse-code-btn:hover { background: rgba(0,0,0,0.05); color: #333; }
 
-/* ============================================================
-   深色模式（GitHub Dark）
-   ============================================================ */
-@media (prefers-color-scheme: dark) {
+/* ---------- 移动端适配 ---------- */
+@media (max-width: 640px) {
     .md-code-block {
-        border-color: #30363d;
-        background: #161b22;
-    }
-    .md-code-block .code-container {
-        background: #0d1117;
-        color: #c9d1d9;
+        border-radius: 8px;
+        margin: 1.2em 0;
     }
     .md-code-block .code-header {
-        background: #21262d;
-        border-color: #30363d;
-        color: #8b949e;
+        padding: 7px 10px;
+        gap: 8px;
     }
-    .md-code-block .code-title { color: #8b949e; }
-    .md-code-block .toggle-btn { color: #8b949e; }
-    .md-code-block .toggle-btn:hover { background: rgba(255,255,255,0.08); color: #c9d1d9; }
-    .md-code-block .toggle-btn.active { background: rgba(255,255,255,0.12); color: #c9d1d9; }
-    .md-code-block .copy-code-btn { color: #8b949e; }
-    .md-code-block .copy-code-btn:hover { background: rgba(255,255,255,0.08); color: #c9d1d9; }
-    .md-code-block .copy-code-btn.copied { color: #7ee787; }
-    .md-code-block .collapse-code-btn { color: #8b949e; }
-    .md-code-block .collapse-code-btn:hover { background: rgba(255,255,255,0.08); color: #c9d1d9; }
-
-    /* 行号深色 */
-    .md-code-block.line-numbers .line-numbers-rows {
-        color: #484f58;
-        background: rgba(255,255,255,0.03);
-        border-right-color: rgba(255,255,255,0.08);
+    .md-code-block.has-mac-dots .code-title {
+        padding-left: 44px;
     }
-
-    /* 深色 Token */
-    .md-code-block .code-container code[class*="language-"],
-    .md-code-block .code-container pre[class*="language-"] { color: #c9d1d9; }
-    .md-code-block .code-container .token.comment,
-    .md-code-block .code-container .token.prolog,
-    .md-code-block .code-container .token.doctype,
-    .md-code-block .code-container .token.cdata { color: #8b949e; }
-    .md-code-block .code-container .token.punctuation { color: #c9d1d9; }
-    .md-code-block .code-container .token.property,
-    .md-code-block .code-container .token.tag,
-    .md-code-block .code-container .token.boolean,
-    .md-code-block .code-container .token.number,
-    .md-code-block .code-container .token.constant,
-    .md-code-block .code-container .token.symbol { color: #79c0ff; }
-    .md-code-block .code-container .token.selector,
-    .md-code-block .code-container .token.attr-name,
-    .md-code-block .code-container .token.string,
-    .md-code-block .code-container .token.char,
-    .md-code-block .code-container .token.builtin { color: #a5d6ff; }
-    .md-code-block .code-container .token.operator,
-    .md-code-block .code-container .token.entity,
-    .md-code-block .code-container .token.url { color: #ff7b72; }
-    .md-code-block .code-container .token.atrule,
-    .md-code-block .code-container .token.attr-value,
-    .md-code-block .code-container .token.keyword { color: #ff7b72; }
-    .md-code-block .code-container .token.function,
-    .md-code-block .code-container .token.function-name { color: #d2a8ff; }
-    .md-code-block .code-container .token.regex,
-    .md-code-block .code-container .token.important { color: #ffa657; }
+    .md-code-block.has-mac-dots .code-title::before {
+        width: 8px;
+        height: 8px;
+        box-shadow: 13px 0 0 #ffbd2e, 26px 0 0 #27c93f;
+    }
+    .md-code-block .toggle-btn,
+    .md-code-block .copy-code-btn {
+        padding: 4px 7px;
+        font-size: 11.5px;
+    }
+    .md-code-block .mdcb-lc {
+        padding-left: 12px;
+        padding-right: 12px;
+    }
+    .md-code-block.line-numbers .mdcb-lc {
+        padding-left: 10px;
+    }
+    .md-code-block.line-numbers .mdcb-ln {
+        padding-right: 0.55em;
+    }
 }
 
-/* ============================================================
-   移动端
-   ============================================================ */
-@media (max-width: 768px) {
-    .md-code-block .code-container {
-        padding: 12px;
-        font-size: 12px;
-        max-height: 30em;
+@media (max-width: 420px) {
+    .md-code-block .code-controls {
+        gap: 2px;
     }
-    .md-code-block .code-header { padding: 4px 10px; }
-    .md-code-block .code-controls { gap: 4px; }
-    .md-code-block .toggle-btn { padding: 2px 4px; font-size: 10px; }
+    .md-code-block .toggle-btn,
+    .md-code-block .copy-code-btn {
+        padding: 3px 6px;
+        font-size: 11px;
+        gap: 3px;
+    }
+    .md-code-block .wrap-toggle::before,
+    .md-code-block .line-toggle::before,
+    .md-code-block .copy-code-btn::before {
+        width: 11px;
+        height: 11px;
+    }
 }
 
-/* ============================================================
-   打印
-   ============================================================ */
-@media print {
-    .md-code-block { border: 1px solid #ccc; box-shadow: none; }
-    .md-code-block .code-container { max-height: none; overflow: visible; }
+/* ---------- 尊重减弱动效 ---------- */
+@media (prefers-reduced-motion: reduce) {
+    .md-code-block,
+    .md-code-block .toggle-btn,
     .md-code-block .copy-code-btn,
-    .md-code-block .collapse-code-btn,
-    .md-code-block .toggle-btn { display: none; }
+    .md-code-block .collapse-code-btn {
+        transition: none !important;
+    }
+}
+
+/* ---------- 打印优化 ---------- */
+@media print {
+    .md-code-block {
+        box-shadow: none !important;
+        border: 1px solid #ccc !important;
+        background: #fff !important;
+        break-inside: avoid;
+    }
+    .md-code-block .code-header {
+        background: #f5f5f5 !important;
+        border-bottom: 1px solid #ddd !important;
+    }
+    .md-code-block .code-controls,
+    .md-code-block.collapsed::after {
+        display: none !important;
+    }
+    .md-code-block .code-container {
+        max-height: none !important;
+        overflow: visible !important;
+        white-space: pre-wrap !important;
+        word-break: break-word !important;
+        color: #000 !important;
+        background: #fff !important;
+    }
 }
